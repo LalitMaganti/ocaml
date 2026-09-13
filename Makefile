@@ -1404,6 +1404,12 @@ runtime-header-tests: \
 runtime-header-cxx-tests: \
   $(addprefix runtime/api-testing/,$(ALL_PUBLIC_HEADER_FILES:.h=.tpp))
 
+# Keep the generated sources and objects so that the next build does not
+# regenerate and recompile every test.
+.SECONDARY: $(addprefix runtime/api-testing/, \
+  $(ALL_PUBLIC_HEADER_FILES:.h=.c) $(ALL_PUBLIC_HEADER_FILES:.h=.c.$(O)) \
+  $(ALL_PUBLIC_HEADER_FILES:.h=.cpp) $(ALL_PUBLIC_HEADER_FILES:.h=.cpp.$(O)))
+
 .PRECIOUS: runtime/api-testing
 runtime/api-testing:
 	$(MKDIR) $@
@@ -2130,9 +2136,9 @@ $(eval $(call COMPILE_C_FILE,\
 
 ocamltest_BYTECODE_LINKFLAGS = -custom -g
 
-ocamltest/ocamltest$(EXE): ocamlc ocamlyacc ocamllex
+ocamltest/ocamltest$(EXE): ocamlc | ocamlyacc ocamllex
 
-ocamltest/ocamltest.opt$(EXE): ocamlopt ocamlyacc ocamllex
+ocamltest/ocamltest.opt$(EXE): ocamlopt | ocamlyacc ocamllex
 
 # ocamltest does _not_ want to have access to the Unix interface by default,
 # to ensure functions and types are only used via Ocamltest_stdlib.Unix
